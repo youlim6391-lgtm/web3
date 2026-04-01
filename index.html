@@ -1,0 +1,179 @@
+import { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { motion } from "framer-motion";
+
+const questions = [
+  { q: "연인이 하루종일 연락이 안 된다면?", a: [
+      { text: "걱정돼서 계속 연락한다", type: "A" },
+      { text: "나중에 연락 오겠지 기다린다", type: "B" },
+      { text: "나도 내 할 일 한다", type: "C" },
+      { text: "서운해서 삐진다", type: "D" },
+  ]},
+  { q: "데이트 스타일은?", a: [
+      { text: "계획 완벽", type: "A" },
+      { text: "맛집만 정함", type: "B" },
+      { text: "즉흥", type: "C" },
+      { text: "집 데이트", type: "D" },
+  ]},
+  { q: "연애할 때 나는?", a: [
+      { text: "표현 많이", type: "A" },
+      { text: "적당히", type: "B" },
+      { text: "표현 잘 못함", type: "C" },
+      { text: "애교 많음", type: "D" },
+  ]},
+  { q: "싸우면 나는?", a: [
+      { text: "바로 푼다", type: "A" },
+      { text: "시간 갖는다", type: "B" },
+      { text: "먼저 말 안함", type: "C" },
+      { text: "운다", type: "D" },
+  ]},
+  { q: "기념일은?", a: [
+      { text: "무조건 챙김", type: "A" },
+      { text: "중요한 것만", type: "B" },
+      { text: "잘 안 챙김", type: "C" },
+      { text: "연인이 챙기길", type: "D" },
+  ]},
+  { q: "연애에서 중요한 건?", a: [
+      { text: "신뢰", type: "A" },
+      { text: "편안함", type: "B" },
+      { text: "자유", type: "C" },
+      { text: "애정표현", type: "D" },
+  ]},
+  { q: "연락 스타일은?", a: [
+      { text: "자주", type: "A" },
+      { text: "적당히", type: "B" },
+      { text: "필요할 때만", type: "C" },
+      { text: "상대가 먼저", type: "D" },
+  ]},
+  { q: "나는 어떤 연애를 원해?", a: [
+      { text: "서로 의지", type: "A" },
+      { text: "친구같은", type: "B" },
+      { text: "자유로운", type: "C" },
+      { text: "로맨틱", type: "D" },
+  ]},
+  { q: "질투는?", a: [
+      { text: "많다", type: "A" },
+      { text: "조금", type: "B" },
+      { text: "거의 없음", type: "C" },
+      { text: "엄청 많다", type: "D" },
+  ]},
+  { q: "스킨십은?", a: [
+      { text: "좋아함", type: "A" },
+      { text: "보통", type: "B" },
+      { text: "별로", type: "C" },
+      { text: "엄청 좋아", type: "D" },
+  ]},
+];
+
+const characters = ["마이키","드라켄","바지","하이타니 란","쿠로카와 이자나","와카사","산즈","카쿠쵸"];
+
+const characterReasons = {
+  "마이키": "마이키는 겉으로는 강하고 무서워 보이지만, 좋아하는 사람에게는 누구보다도 약하고 다정한 사람이야. 너처럼 연인을 소중히 여기고 감정을 중요하게 생각하는 사람과 만나면, 마이키는 점점 더 안정감을 느끼고 마음을 열게 돼. 너는 마이키의 불안한 부분을 이해해주고, 마이키는 너를 누구보다 강하게 지켜주는 관계가 될 가능성이 커.",
+  "드라켄": "드라켄은 책임감이 강하고 현실적이면서도 한 사람을 오래 지키는 스타일이야. 너가 힘들 때 옆에서 묵묵히 버팀목이 되어주는 사람이라서 안정적인 연애를 할 수 있어. 크게 표현하지 않아도 행동으로 사랑을 보여주는 타입이라 오래 갈수록 더 좋은 연애가 되는 스타일이야.",
+  "바지": "바지는 겉으로는 거칠고 장난도 많이 치지만, 속은 엄청 순정이고 의리 있는 사람이야. 너처럼 이해심 있고 마음이 따뜻한 사람이 옆에 있으면 바지는 진심으로 한 사람만 바라보는 스타일이야. 같이 있으면 친구 같기도 하고 연인 같기도 한 재밌고 뜨거운 연애가 될 가능성이 커.",
+  "하이타니 란": "하이타니 란은 여유롭고 장난기 많고, 연애를 하면 엄청 능글맞게 플러팅하는 스타일이야. 애정표현을 좋아하고 설레는 연애를 좋아하는 사람과 궁합이 좋아. 너랑 만나면 매일이 심심하지 않고, 계속 설레는 연애를 할 가능성이 커.",
+  "쿠로카와 이자나": "이자나는 외로움을 많이 타고, 자신을 이해해주는 사람에게 엄청 집착하고 의지하는 스타일이야. 겉으로는 차갑지만 속은 굉장히 여리고 사랑받고 싶어하는 사람이야. 너처럼 한 사람을 소중히 여기는 사람이 옆에 있으면 이자나는 그 사람에게 세상을 다 줄 정도로 사랑하는 스타일이야.",
+  "와카사": "와카사는 여유롭고 어른스럽고, 연애를 하면 상대를 편하게 해주는 스타일이야. 감정 기복이 크지 않고, 안정적으로 옆에서 챙겨주는 스타일이라서 편안하고 오래가는 연애를 할 수 있어. 같이 있으면 마음이 편해지는 연애를 하게 될 가능성이 커.",
+  "산즈": "산즈는 사랑하는 사람이 생기면 집착이 굉장히 강하고, 그 사람만 바라보는 위험하지만 강한 사랑을 하는 스타일이야. 평범한 연애보다는 영화 같은 강한 감정의 연애를 하게 될 가능성이 커.",
+  "카쿠쵸": "카쿠쵸는 진짜 순정파고, 한 번 좋아하면 끝까지 가는 스타일이야. 표현은 많이 하지 않아도 행동으로 보여주고, 항상 같은 편이 되어주는 사람이라 믿고 의지할 수 있는 연애를 하게 될 가능성이 커.",
+};
+
+const results = {
+  A: { title: "헌신형 연애 스타일", image: "https://i.imgur.com/1X4KQ9R.png" },
+  B: { title: "안정형 연애 스타일", image: "https://i.imgur.com/2WZtODs.png" },
+  C: { title: "자유형 연애 스타일", image: "https://i.imgur.com/QmJmFQp.png" },
+  D: { title: "애정형 연애 스타일", image: "https://i.imgur.com/8Qw6FJQ.png" },
+};
+
+function getRandomCompatibility() {
+  const data = {};
+  characters.forEach((c) => {
+    data[c] = Math.floor(Math.random() * 41) + 60;
+  });
+  return data;
+}
+
+export default function LoveStyleQuiz() {
+  const [step, setStep] = useState(0);
+  const [score, setScore] = useState({ A: 0, B: 0, C: 0, D: 0 });
+  const [result, setResult] = useState(null);
+  const [compatibility, setCompatibility] = useState({});
+  const [bestCharacter, setBestCharacter] = useState("");
+
+  const answer = (type) => {
+    const newScore = { ...score };
+    newScore[type]++;
+    setScore(newScore);
+
+    if (step + 1 < questions.length) {
+      setStep(step + 1);
+    } else {
+      const maxType = Object.keys(newScore).reduce((a, b) =>
+        newScore[a] > newScore[b] ? a : b
+      );
+      setResult(results[maxType]);
+      const comp = getRandomCompatibility();
+      setCompatibility(comp);
+
+      const best = Object.keys(comp).reduce((a, b) =>
+        comp[a] > comp[b] ? a : b
+      );
+      setBestCharacter(best);
+    }
+  };
+
+  const restart = () => {
+    setStep(0);
+    setScore({ A: 0, B: 0, C: 0, D: 0 });
+    setResult(null);
+  };
+
+  return (
+    <div className="flex items-center justify-center min-h-screen bg-pink-100 p-4">
+      <Card className="w-full max-w-md rounded-2xl shadow-xl">
+        <CardContent className="p-6 text-center">
+          {!result ? (
+            <motion.div key={step} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+              <h2 className="text-xl font-bold mb-4">{questions[step].q}</h2>
+              <div className="space-y-2">
+                {questions[step].a.map((ans, i) => (
+                  <Button key={i} className="w-full" onClick={() => answer(ans.type)}>
+                    {ans.text}
+                  </Button>
+                ))}
+              </div>
+              <p className="mt-4 text-sm">{step + 1} / {questions.length}</p>
+            </motion.div>
+          ) : (
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+              <h2 className="text-2xl font-bold mb-2">결과</h2>
+              <p className="text-lg font-semibold mb-2">{result.title}</p>
+
+              <div className="bg-white p-3 rounded-xl mb-3">
+                <p className="font-bold text-pink-500">가장 잘 어울리는 캐릭터</p>
+                <p className="text-xl font-bold">{bestCharacter}</p>
+                <p className="text-sm mt-2">{characterReasons[bestCharacter]}</p>
+              </div>
+
+              <div className="text-left mb-4">
+                <p className="font-bold">캐릭터 궁합 퍼센트</p>
+                {Object.entries(compatibility).map(([name, percent]) => (
+                  <div key={name} className="mb-1">
+                    {name} : {percent}%
+                    <div className="w-full bg-gray-200 h-2 rounded">
+                      <div className="bg-pink-400 h-2 rounded" style={{ width: `${percent}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <Button onClick={restart}>다시 하기</Button>
+            </motion.div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+zz
